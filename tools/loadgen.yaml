@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: loadgen
+  namespace: gradia
+  labels:
+    role: loadtest
+spec:
+  restartPolicy: Never
+  containers:
+    - name: loadgen
+      image: gradia-auth:v1
+      imagePullPolicy: IfNotPresent
+      env:
+        - name: THREADS
+          value: "20"
+      command: ["python", "-u", "-c"]
+      args:
+        - |
+          import urllib.request, json, threading, time, os
+          body = json.dumps({'student_id':'20260001','national_id':'30000000000001'}).encode()
+          ok = fail = 0
+          def hit():
+              global ok, fail
+              while True:
+                  req = urllib.request.Request('http://auth:8000/api/login', data=body, headers={'Content-Type':'application/json'})
+                  try:
+                      urllib.request.urlopen(req, timeout=5).read()
+                      ok += 1
+                  except Exception:
+                      fail += 1
+          for _ in range(int(os.getenv('THREADS', '20'))):
+              threading.Thread(target=hit, daemon=True).start()
+          while True:
+              time.sleep(5)
+              print('ok=%d fail=%d' % (ok, fail), flush=True)
