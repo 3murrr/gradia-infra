@@ -25,6 +25,8 @@ spec:
       labels: {app: frontend}
     spec:
       enableServiceLinks: false
+      serviceAccountName: frontend
+      automountServiceAccountToken: false
       containers:
         - name: frontend
           image: gradia-frontend:v1

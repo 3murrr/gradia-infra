@@ -24,6 +24,8 @@ spec:
       labels: {app: results}
     spec:
       enableServiceLinks: false
+      serviceAccountName: results
+      automountServiceAccountToken: false
       containers:
         - name: results
           image: gradia-results:v1

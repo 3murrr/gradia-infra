@@ -24,6 +24,8 @@ spec:
     metadata:
       labels: {app: redis}
     spec:
+      serviceAccountName: redis
+      automountServiceAccountToken: false
       containers:
         - name: redis
           image: redis:alpine

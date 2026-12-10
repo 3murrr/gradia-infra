@@ -24,6 +24,8 @@ spec:
       labels: {app: auth}
     spec:
       enableServiceLinks: false
+      serviceAccountName: auth
+      automountServiceAccountToken: false
       containers:
         - name: auth
           image: gradia-auth:v1
