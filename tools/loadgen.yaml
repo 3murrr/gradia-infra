@@ -12,25 +12,62 @@ spec:
       image: gradia-auth:v1
       imagePullPolicy: IfNotPresent
       env:
+        - name: MODE
+          value: "__MODE__"
         - name: THREADS
-          value: "20"
+          value: "__THREADS__"
       command: ["python", "-u", "-c"]
       args:
         - |
-          import urllib.request, json, threading, time, os
-          body = json.dumps({'student_id':'20260001','national_id':'30000000000001'}).encode()
-          ok = fail = 0
-          def hit():
-              global ok, fail
+          import urllib.request, json, threading, time, os, random
+          MODE = os.getenv('MODE', 'day')
+          THREADS = int(os.getenv('THREADS', '20'))
+          AUTH = 'http://auth:8000'
+          RES = 'http://results:8000'
+          S = {'login_ok': 0, 'login_fail': 0, 'res_ok': 0, 'res_fail': 0}
+          def sid(i): return str(20260000 + i)
+          def nid(i): return '3%013d' % i
+          def login(i):
+              body = json.dumps({'student_id': sid(i), 'national_id': nid(i)}).encode()
+              req = urllib.request.Request(AUTH + '/api/login', data=body, headers={'Content-Type': 'application/json'})
+              try:
+                  tok = json.loads(urllib.request.urlopen(req, timeout=10).read())['access_token']
+                  S['login_ok'] += 1
+                  return tok
+              except Exception:
+                  S['login_fail'] += 1
+                  return None
+          def fetch(i, tok):
+              req = urllib.request.Request(RES + '/api/results/' + sid(i), headers={'Authorization': 'Bearer ' + tok})
+              try:
+                  urllib.request.urlopen(req, timeout=10).read()
+                  S['res_ok'] += 1
+              except Exception:
+                  S['res_fail'] += 1
+          def worker(pool):
               while True:
-                  req = urllib.request.Request('http://auth:8000/api/login', data=body, headers={'Content-Type':'application/json'})
-                  try:
-                      urllib.request.urlopen(req, timeout=5).read()
-                      ok += 1
-                  except Exception:
-                      fail += 1
-          for _ in range(int(os.getenv('THREADS', '20'))):
-              threading.Thread(target=hit, daemon=True).start()
+                  i = random.randint(1, 500)
+                  if MODE == 'login':
+                      login(i)
+                  elif MODE == 'results':
+                      j, tok = random.choice(pool)
+                      fetch(j, tok)
+                  else:
+                      tok = login(i)
+                      if tok:
+                          for _ in range(5):
+                              fetch(i, tok)
+          pool = []
+          if MODE == 'results':
+              for i in range(1, 31):
+                  tok = login(i)
+                  if tok:
+                      pool.append((i, tok))
+              print('pool=%d' % len(pool), flush=True)
+              if not pool:
+                  raise SystemExit('could not log in, check auth and network policy')
+          for _ in range(THREADS):
+              threading.Thread(target=worker, args=(pool,), daemon=True).start()
           while True:
               time.sleep(5)
-              print('ok=%d fail=%d' % (ok, fail), flush=True)
+              print(MODE, S, flush=True)

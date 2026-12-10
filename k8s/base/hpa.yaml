@@ -9,7 +9,7 @@ spec:
     kind: Deployment
     name: auth
   minReplicas: 1
-  maxReplicas: 5
+  maxReplicas: 10
   metrics:
     - type: Resource
       resource:
@@ -32,7 +32,7 @@ spec:
     kind: Deployment
     name: results
   minReplicas: 1
-  maxReplicas: 5
+  maxReplicas: 7
   metrics:
     - type: Resource
       resource:
