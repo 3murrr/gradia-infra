@@ -14,10 +14,10 @@ resources:
 images:
 - name: gradia-auth
   newName: ghcr.io/3murrr/gradia-auth
-  newTag: b83ab541487c5850a168db11e35547431eedb4f1
+  newTag: c7cb58324e073391b452caa953b9443ada1cba6e
 - name: gradia-frontend
   newName: ghcr.io/3murrr/gradia-frontend
-  newTag: b83ab541487c5850a168db11e35547431eedb4f1
+  newTag: c7cb58324e073391b452caa953b9443ada1cba6e
 - name: gradia-results
   newName: ghcr.io/3murrr/gradia-results
-  newTag: b83ab541487c5850a168db11e35547431eedb4f1
+  newTag: c7cb58324e073391b452caa953b9443ada1cba6e
